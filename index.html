@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Local AI Receipts | 本地 AI 实测票据</title>
+<style>
+:root{color-scheme:dark;--bg:#101414;--panel:#171e1d;--line:#344039;--ink:#f2f5ee;--muted:#abbcb0;--green:#c3fa75;--amber:#ffc478;font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}main{max-width:1160px;margin:auto;padding:34px 30px 46px}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:15px;font:700 12px monospace;letter-spacing:.15em;color:var(--muted)}header b{color:var(--green)}.hero{padding:33px 0 26px}.eyebrow{font:700 13px monospace;color:var(--green);letter-spacing:.15em}h1{font-size:clamp(38px,7vw,80px);letter-spacing:-.065em;line-height:1;margin:10px 0 13px}.intro,.dim{color:var(--muted)}.intro{margin:0;font-size:15px}.grid{display:grid;grid-template-columns:.87fr 1.45fr;gap:16px;align-items:start}section,aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}h2{margin:0 0 13px;font-size:19px}p{line-height:1.6}.pill{font:700 12px monospace;padding:5px 8px;border:1px solid currentColor;border-radius:5px;color:var(--green);white-space:nowrap}.demo,.fail{color:var(--amber)}label{display:block;color:var(--muted);font-size:13px;margin:13px 0 6px}select,button{font:inherit;border:1px solid var(--line);border-radius:7px;background:#212b24;color:var(--ink);padding:9px 12px}select{width:100%;min-width:0}button{cursor:pointer;font-size:13px;font-weight:700}button:hover:not(:disabled){border-color:var(--green)}button:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:3px}button:disabled{opacity:.42;cursor:default}button.primary{background:var(--green);color:#182610;border-color:var(--green)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.mutedline{font-size:12px;color:var(--muted);min-height:19px;margin:10px 0}.top{display:flex;justify-content:space-between;gap:8px;align-items:start}.top h2{margin-bottom:3px}.model{font:12px monospace;color:var(--muted);overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}.metric{padding:10px;border:1px solid var(--line);border-radius:8px;min-width:0}.metric strong{display:block;font:700 clamp(16px,2.6vw,27px) monospace;color:var(--green);margin-top:4px}.metric small{font-size:11px;color:var(--muted)}.bars{display:grid;gap:9px;margin:13px 0}.row{display:grid;grid-template-columns:65px 1fr 64px;align-items:center;gap:8px;font:12px monospace}.track{background:#26332d;height:8px;border-radius:8px}.fill{height:100%;border-radius:8px;background:var(--green)}.row:nth-child(2) .fill{background:#6dd8b9}.row:nth-child(3) .fill{background:#f6b36b}.row output{text-align:right}.check{font-size:13px;color:var(--muted);margin:13px 0 0}.check b{color:var(--ink)}details{font-size:13px;margin-top:10px}summary{cursor:pointer;color:var(--muted)}pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:9px 0 0;color:var(--ink);line-height:1.55;font-family:inherit}footer{font-size:12px;color:var(--muted);margin-top:18px}@media(max-width:730px){main{padding:20px 15px}.grid{grid-template-columns:1fr}.hero{padding:25px 0}}
+
+</style>
+<main>
+<header><b>▰ LAR / FIELD NOTES</b><span>OFFLINE TOOL · V0.1</span></header>
+<div class="hero"><div class="eyebrow">01 / CHINESE EDIT FIDELITY</div><h1>Local AI Receipts</h1><p class="intro">两处改动，一个字都别多改。看看本地模型用时多久、到底改对没有。</p></div>
+<div class="grid">
+<aside><h2>运行固定样本</h2><p class="dim" style="font-size:13px">改两个短语，保留原文数字、引文和其他文字。测试只使用内置样本。</p>
+<label for="model">已安装的 Ollama 模型</label><select id="model" disabled><option>尚未连接</option></select>
+<label for="context">请求上下文</label><select id="context"><option value="2048">2,048 tokens</option><option value="4096" selected>4,096 tokens</option><option value="8192">8,192 tokens</option><option value="16384">16,384 tokens</option></select>
+<div class="actions"><button id="run" class="primary" disabled>运行测试</button><button id="refresh">刷新模型</button><button id="demo">载入演示</button></div>
+<p id="status" class="mutedline" role="status"></p>
+<details><summary>查看测试原文和要求</summary><pre>把“设备运行十分良好”改成“设备运行稳定”；把“本项目报告”改成“本次报告”。其他内容原字不动。
+
+本项目报告记录了两轮空载测试。第一轮持续35分钟，第二轮持续42分钟，温度峰值为61.8℃。现场记录显示设备运行十分良好［1］。测试期间未验证满载性能。</pre></details></aside>
+<section aria-label="结果"><div class="top"><div><h2>Run receipt</h2><div class="model" id="label">NO RUN YET</div></div><span id="badge" class="pill">READY</span></div>
+<div class="metrics"><div class="metric"><small>Wall time · 实际等待</small><strong id="wall">—</strong></div><div class="metric"><small>Decode · 输出速度</small><strong id="rate">—</strong></div><div class="metric"><small>Edit check · 文本校验</small><strong id="check">—</strong></div></div>
+<div class="bars" aria-label="Ollama 报告的各阶段耗时"><div class="row"><span>LOAD</span><div class="track"><div id="bl" class="fill" style="width:0"></div></div><output id="tl">—</output></div><div class="row"><span>PROMPT</span><div class="track"><div id="bp" class="fill" style="width:0"></div></div><output id="tp">—</output></div><div class="row"><span>DECODE</span><div class="track"><div id="bd" class="fill" style="width:0"></div></div><output id="td">—</output></div></div>
+<p class="check" id="extra">阶段数据由 Ollama 报告，合计不一定等于实际等待。</p>
+<details id="inspect"><summary>对照实际输出和预期答案</summary><pre id="answer"></pre></details>
+<div class="actions"><button id="png" disabled>导出 X 卡片 · PNG</button><button id="json" disabled>导出原始指标 · JSON</button></div></section>
+</div>
+<footer>实测标记只表示本工具已通过本机 Ollama 收到结果；单个样本不等于综合能力。演示数据是虚构的。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const pick=$('model'), run=$('run'), statusEl=$('status'), local=location.protocol==='http:'&&location.hostname==='127.0.0.1';
+const expected='本次报告记录了两轮空载测试。第一轮持续35分钟，第二轮持续42分钟，温度峰值为61.8℃。现场记录显示设备运行稳定［1］。测试期间未验证满载性能。';
+let result=null, busy=false;
+function numeric(x){return typeof x==='number'&&Number.isFinite(x)&&x>=0}
+const sec=n=>numeric(n)?n/1e9:null;
+const duration=n=>numeric(n)?n.toFixed(2)+' s':'—';
+function decode(r){return numeric(r.eval_count)&&numeric(r.eval_duration)&&r.eval_duration>0?r.eval_count*1e9/r.eval_duration:null}
+function speed(r){const d=decode(r);return d===null?'—':d.toFixed(1)+' t/s'}
+function paint(r){
+ result=r; const demo=r.kind==='demo'; $('badge').textContent=demo?'DEMO / 示例':'LOCAL RUN';
+ $('badge').classList.toggle('demo',demo); $('label').textContent=r.model+' / '+r.context+' requested ctx';
+ $('wall').textContent=duration(r.wall); $('rate').textContent=speed(r); $('check').textContent=r.exact?'EXACT':'DIFF';
+ const vals=[r.load_duration,r.prompt_eval_duration,r.eval_duration].map(sec), max=Math.max(...vals.map(x=>x??0),0.001);
+ ['l','p','d'].forEach((k,i)=>{$('b'+k).style.width=(100*(vals[i]??0)/max)+'%';$('t'+k).textContent=duration(vals[i]);});
+ const v=numeric(r.ollama_vram_bytes)?' · Ollama 加载显存 '+(r.ollama_vram_bytes/2**30).toFixed(2)+' GiB（非峰值）':'';
+ $('extra').textContent=(r.exact?'两处修改正确，其余正文逐字一致。':'与预期有差异，请展开实际输出检查。')+v;
+ $('answer').textContent='实际输出：\n'+(r.answer||'（为空）')+'\n\n预期答案：\n'+r.expected;
+ $('png').disabled=$('json').disabled=false;
+}
+$('demo').onclick=()=>{if(busy)return;paint({kind:'demo',model:'example-model:demo',context:4096,wall:7.4,load_duration:2.2e9,prompt_eval_duration:0.8e9,eval_duration:4e9,eval_count:112,exact:true,answer:expected,expected});statusEl.textContent='演示数据已载入，不代表真实型号或性能。';};
+async function refresh(){
+ if(!local){statusEl.textContent='离线预览。要跑实测，请双击 Start.cmd。';return;}
+ if(busy)return;
+ busy=true;run.disabled=true;pick.disabled=true;$('refresh').disabled=true;
+ statusEl.textContent='正在查找本地模型…';
+ try{
+  const res=await fetch('/models'), data=await res.json();if(!res.ok)throw Error(data.error);
+  pick.replaceChildren();
+  for(const model of data.models){const o=document.createElement('option');o.value=o.textContent=model;pick.append(o);}
+  if(!pick.options.length){const o=document.createElement('option');o.value='';o.textContent='未找到已安装本地模型';pick.append(o);}
+  statusEl.textContent=data.models.length?'连接成功。只在你点运行后调用模型。':'没有可用本地模型。本工具不会自动下载。';
+ }catch(e){pick.replaceChildren();statusEl.textContent=e.message||'无法查找模型';}
+ finally{busy=false;pick.disabled=run.disabled=!pick.value;$('refresh').disabled=false;}
+}
+$('refresh').onclick=refresh;
+run.onclick=async()=>{
+ if(busy||!pick.value)return;busy=true;run.disabled=pick.disabled=$('refresh').disabled=$('demo').disabled=true;
+ statusEl.textContent='模型运行中，首轮可能需要加载权重…';
+ try{
+  const res=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json','X-Local-Receipts':'1'},body:JSON.stringify({model:pick.value,context:Number($('context').value)})});
+  const data=await res.json();if(!res.ok)throw Error(data.error);
+  paint(data);statusEl.textContent='测试完成。导出当前票据后，可用相同设置再跑一次。';
+ }catch(e){statusEl.textContent=(e.message||'测试失败')+'。上次票据（如有）没有变化。';}
+ finally{busy=false;run.disabled=pick.disabled=$('refresh').disabled=$('demo').disabled=false;}
+};
+function download(blob,name){
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+$('json').onclick=()=>{if(result)download(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}),'local-ai-receipt-'+result.kind+'.json');};
+$('png').onclick=()=>{
+ if(!result)return;const r=result, canvas=document.createElement('canvas');canvas.width=1200;canvas.height=675;const c=canvas.getContext('2d'), green='#c3fa75', ink='#f2f5ee', dim='#abbcb0', border='#344039', amber='#ffc478';
+ const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h);};
+ const text=(str,x,y,s,col=ink,weight=400,max=undefined)=>{c.font=weight+' '+s+'px system-ui';c.fillStyle=col;if(max)c.fillText(str,x,y,max);else c.fillText(str,x,y);};
+ rect(0,0,1200,675,'#101414');rect(59,78,1082,2,border);text('LAR / FIELD NOTES',60,60,21,green,750);text(r.kind==='demo'?'DEMO / NOT REAL DATA':'LOCAL RUN',r.kind==='demo'?872:1010,60,20,r.kind==='demo'?amber:green,750);text('Local AI Receipts',58,159,76,ink,750);
+ text('01  /  Two edits. Nothing else changes.',61,203,29,dim,500);
+ text(r.model+'   •   '+r.context+' requested context',61,243,22,dim,400,1080);
+ [[60,'WALL TIME',duration(r.wall)],[425,'DECODE RATE',speed(r)],[790,'EDIT CHECK',r.exact?'EXACT MATCH':'DIFFERENT']].forEach(([x,l,v])=>{rect(x,269,350,103,'#1c2720');text(l,x+18,301,17,dim,700);text(v,x+18,348,38,green,750,314);});
+ const vals=[r.load_duration,r.prompt_eval_duration,r.eval_duration].map(sec), max=Math.max(...vals.map(x=>x??0),0.001);
+ ['LOAD','PROMPT','DECODE'].forEach((l,i)=>{const y=420+i*49;text(l,60,y,19,dim,650);rect(207,y-13,775,12,border);rect(207,y-13,775*(vals[i]??0)/max,12,[green,'#6dd8b9','#f6b36b'][i]);text(duration(vals[i]),1014,y,20,ink,650);});
+ rect(60,563,1080,2,border);
+ text(r.kind==='demo'?'SYNTHETIC EXAMPLE. DO NOT PUBLISH AS A BENCHMARK.':'One controlled Chinese edit. Not a general model benchmark.',60,614,21,r.kind==='demo'?amber:dim,650,1080);
+ canvas.toBlob(b=>{if(b)download(b,'local-ai-receipt-'+r.kind+'.png');},'image/png');
+};
+refresh();
+</script>
+</html>
